@@ -32,6 +32,7 @@ public class SecurityConfig {
         http    
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(cs -> cs.disable())
+                .cors(org.springframework.security.config.Customizer.withDefaults())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
@@ -41,6 +42,10 @@ public class SecurityConfig {
                         .requestMatchers("/products/**").permitAll()
                         .requestMatchers("/images/**").permitAll()   // ⭐ cho xem ảnh
                         .requestMatchers("/categories/**").permitAll()
+                        .requestMatchers("/payment/**").permitAll()  // VNPay callback không cần login
+
+                        // ✅ WebSocket endpoint: SockJS cần nhiều sub-path
+                        .requestMatchers("/ws/**").permitAll()
 
 
                         .requestMatchers("/swagger-ui/**").permitAll()
