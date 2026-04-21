@@ -2,6 +2,7 @@ package fit.iuh.se.services;
 
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -11,9 +12,12 @@ import org.springframework.stereotype.Service;
 public class EmailService {
     @Autowired
     private JavaMailSender mailSender;
+
+    @Value("${app.frontend.url}")  // thêm dòng này
+    private String frontendUrl;
     public void sendVerify(String email, String token) {
         try {
-            String link = "http://localhost:8081/api/auth/verify?token=" + token;
+            String link = frontendUrl + "/verify-email?token=" + token;
 
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -63,7 +67,7 @@ public class EmailService {
 
     public void sendReset(String email, String token) {
         try {
-            String link = "http://localhost:3000/reset-password?token=" + token;
+            String link = frontendUrl + "/reset-password?token=" + token;
 
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
