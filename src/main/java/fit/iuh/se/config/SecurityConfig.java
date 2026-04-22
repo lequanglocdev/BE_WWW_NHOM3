@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers("/products/**").permitAll()
                         .requestMatchers("/images/**").permitAll()   // ⭐ cho xem ảnh
                         .requestMatchers("/categories/**").permitAll()
+                        .requestMatchers("/promotions/**").permitAll()
                         .requestMatchers("/payment/**").permitAll()  // VNPay callback không cần login
 
                         // ✅ WebSocket endpoint: SockJS cần nhiều sub-path

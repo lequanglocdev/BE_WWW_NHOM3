@@ -18,7 +18,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public ResponseEntity<?> getAll() {
-        return ResponseEntity.ok(repo.findAll());
+        return ResponseEntity.ok(repo.findByIsActiveTrue());
     }
 
     private String normalize(String name) {
@@ -65,7 +65,18 @@ public class CategoryServiceImpl implements CategoryService {
         Category c = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục"));
 
-        c.setIsActive(false); // soft delete
+        // ✅ Kiểm tra còn product không
+        long activeProducts = c.getProducts().stream()
+                .filter(p -> p.getIsActive())
+                .count();
+
+        if (activeProducts > 0) {
+            throw new RuntimeException(
+                    "Không thể xóa danh mục đang có " + activeProducts + " sản phẩm đang hoạt động"
+            );
+        }
+
+        c.setIsActive(false);
         repo.save(c);
         return ResponseEntity.ok(new ApiResponse(true, "Đã xóa danh mục"));
     }
