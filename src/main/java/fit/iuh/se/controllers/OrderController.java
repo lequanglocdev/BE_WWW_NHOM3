@@ -71,4 +71,10 @@ public class OrderController {
                                          @PathVariable Long id) {
         return orderService.cancelOrder(auth.getName(), id);
     }
+
+    @PutMapping("/user/orders/{id}/delivered")
+    public ResponseEntity<?> confirmDelivered(Authentication auth,
+                                              @PathVariable Long id) {
+        return orderService.confirmDelivered(auth.getName(), id);
+    }
 }

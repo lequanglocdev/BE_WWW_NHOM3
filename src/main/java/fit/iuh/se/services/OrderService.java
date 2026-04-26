@@ -227,14 +227,12 @@ public class OrderService {
     public ResponseEntity<?> updateStatus(Long orderId, String status) {
         Order order = orderRepo.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng #" + orderId));
-
         try {
             order.setStatus(OrderStatus.valueOf(status.toUpperCase()));
         } catch (IllegalArgumentException e) {
             throw new RuntimeException("Trạng thái không hợp lệ: " + status +
-                    ". Các giá trị hợp lệ: PENDING, UNPAID, PAID, CANCELLED");
+                    ". Các giá trị hợp lệ: PENDING, UNPAID, PAID, SHIPPING, DELIVERED, CANCELLED");
         }
-
         orderRepo.save(order);
         return ResponseEntity.ok(new ApiResponse(true, "Cập nhật trạng thái thành công"));
     }
@@ -266,5 +264,22 @@ public class OrderService {
         orderRepo.save(order);
 
         return ResponseEntity.ok(new ApiResponse(true, "Hủy đơn hàng #" + orderId + " thành công"));
+    }
+    @Transactional
+    public ResponseEntity<?> confirmDelivered(String email, Long orderId) {
+        UserAccount user = userRepo.findByEmail(email).orElseThrow();
+        Order order = orderRepo.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng #" + orderId));
+
+        if (!order.getUser().getId().equals(user.getId()))
+            throw new RuntimeException("Không có quyền");
+
+        if (order.getStatus() != OrderStatus.SHIPPING)
+            throw new RuntimeException("Đơn hàng chưa ở trạng thái vận chuyển");
+
+        order.setStatus(OrderStatus.DELIVERED);
+        orderRepo.save(order);
+
+        return ResponseEntity.ok(new ApiResponse(true, "Xác nhận nhận hàng thành công!"));
     }
 }

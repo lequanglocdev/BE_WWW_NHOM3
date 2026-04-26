@@ -96,12 +96,14 @@ public class ChatController {
     @GetMapping("/history/{otherUserId}")
     public ResponseEntity<?> getChatHistory(
             @PathVariable Integer otherUserId,
-            @AuthenticationPrincipal(expression = "name") String currentEmail) {
+            Principal principal) {
 
-        if (currentEmail == null) {
+        if (principal == null) {
             return ResponseEntity.status(401)
                     .body(Map.of("status", false, "message", "Bạn chưa đăng nhập"));
         }
+
+        String currentEmail = principal.getName();
 
         UserAccount currentUser = userRepo.findByEmail(currentEmail).orElse(null);
         if (currentUser == null) {

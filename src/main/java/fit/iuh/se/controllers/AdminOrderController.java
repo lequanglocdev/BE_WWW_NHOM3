@@ -17,11 +17,13 @@ public class AdminOrderController {
         return orderService.getAllOrders();
     }
 
+
+
     /**
      * Cập nhật trạng thái đơn hàng.
      * Giá trị hợp lệ cho status: PENDING, UNPAID, PAID, CANCELLED
      */
-    @PutMapping("/{id}/status")
+    @PutMapping("/{id}")
     public ResponseEntity<?> updateStatus(@PathVariable Long id,
                                           @RequestParam String status) {
         return orderService.updateStatus(id, status);

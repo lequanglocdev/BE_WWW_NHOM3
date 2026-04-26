@@ -10,8 +10,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // Cho phép tất cả các đường dẫn
-                .allowedOrigins("*") // Cho phép tất cả các nguồn (hoặc điền cụ thể địa chỉ web của bạn)
+                .allowedOriginPatterns("*") // Cho phép tất cả các nguồn (hoặc điền cụ thể địa chỉ web của bạn)
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("*");
+                .allowedHeaders("*")
+                .allowCredentials(true);
     }
 }
