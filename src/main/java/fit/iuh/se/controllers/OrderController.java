@@ -42,12 +42,28 @@ public class OrderController {
     //   Ví dụ: http://localhost:8081/api/payment/vnpay-callback?vnp_ResponseCode=00&vnp_TxnRef=1
     // =====================================================
 
+    @org.springframework.beans.factory.annotation.Value("${app.frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     @GetMapping("/payment/vnpay-callback")
     public ResponseEntity<?> vnpayCallback(
             @RequestParam("vnp_ResponseCode") String responseCode,
             @RequestParam("vnp_TxnRef") String txnRef) {
 
-        return orderService.handleVnpayCallback(responseCode, txnRef);
+        // Cập nhật trạng thái đơn hàng
+        orderService.handleVnpayCallback(responseCode, txnRef);
+
+        // Chuyển hướng trình duyệt về giao diện web (React) kèm tham số
+        String redirectUrl = frontendUrl; 
+        if ("00".equals(responseCode)) {
+            redirectUrl += "/?vnpay_status=success&orderId=" + txnRef;
+        } else {
+            redirectUrl += "/?vnpay_status=failed&orderId=" + txnRef;
+        }
+
+        return ResponseEntity.status(org.springframework.http.HttpStatus.FOUND)
+                .location(java.net.URI.create(redirectUrl))
+                .build();
     }
 
     // =====================================================

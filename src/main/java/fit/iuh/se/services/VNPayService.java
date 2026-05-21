@@ -48,9 +48,11 @@ public class VNPayService {
         long vnpAmount = amount.multiply(BigDecimal.valueOf(100)).longValue();
 
         String vnpTxnRef = String.valueOf(orderId);
-        String vnpCreateDate = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
-        String vnpExpireDate = new SimpleDateFormat("yyyyMMddHHmmss")
-                .format(new Date(System.currentTimeMillis() + 15 * 60 * 1000)); // hết hạn sau 15 phút
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
+        formatter.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+
+        String vnpCreateDate = formatter.format(new Date());
+        String vnpExpireDate = formatter.format(new Date(System.currentTimeMillis() + 15 * 60 * 1000)); // hết hạn sau 15 phút
 
         Map<String, String> vnpParams = new TreeMap<>();
         vnpParams.put("vnp_Version", "2.1.0");
